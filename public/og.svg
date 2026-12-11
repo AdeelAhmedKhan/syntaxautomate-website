@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#22d3ee"/>
+      <stop offset="0.5" stop-color="#38bdf8"/>
+      <stop offset="1" stop-color="#a78bfa"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.72" cy="0.42" r="0.55">
+      <stop offset="0" stop-color="#2563eb" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#05070d" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="630" fill="#05070d"/>
+  <rect width="1200" height="630" fill="url(#glow)"/>
+  <g transform="translate(880 300)">
+    <polygon points="0,-150 130,90 -130,90" fill="none" stroke="#38bdf8" stroke-width="5" opacity="0.8"/>
+    <circle r="42" fill="#0ea5e9"/>
+    <circle r="95" fill="none" stroke="#22d3ee" stroke-width="2" opacity="0.5"/>
+    <circle r="150" fill="none" stroke="#a78bfa" stroke-width="2" opacity="0.4"/>
+    <circle cx="95" cy="0" r="10" fill="#22d3ee"/>
+    <circle cx="-106" cy="106" r="10" fill="#a78bfa"/>
+    <circle cx="0" cy="-150" r="10" fill="#34d399"/>
+  </g>
+  <text x="80" y="215" font-family="Arial, sans-serif" font-size="30" letter-spacing="8" fill="#22d3ee">SYNTAXAUTOMATE</text>
+  <text x="80" y="305" font-family="Arial, sans-serif" font-size="72" font-weight="bold" fill="#eef4ff">Manual work is</text>
+  <text x="80" y="390" font-family="Arial, sans-serif" font-size="72" font-weight="bold" fill="url(#g)">expensive.</text>
+  <text x="80" y="465" font-family="Arial, sans-serif" font-size="30" fill="#a8b8d4">AI agents, automation and software that ships.</text>
+  <text x="80" y="540" font-family="Arial, sans-serif" font-size="24" fill="#7dd3fc">syntaxautomate.com</text>
+</svg>
