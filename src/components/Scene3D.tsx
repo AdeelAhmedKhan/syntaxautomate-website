@@ -223,12 +223,12 @@ function CameraRig({ reducedMotion }: { reducedMotion: boolean }) {
 function NodeLabels({ isMobile }: { isMobile: boolean }) {
   if (isMobile) return null
   const positions: Array<[number, number, number]> = [
-    [2.2, 0.9, 0],
-    [-2.3, 0.6, 0],
-    [1.8, -1.3, 0],
-    [-1.9, -1.1, 0],
-    [0.2, 2.5, 0],
-    [0.1, -2.4, 0],
+    [2.7, 1.15, 0],
+    [3.2, -0.35, 0],
+    [2.3, -1.7, 0],
+    [-0.4, -2.65, 0],
+    [0.7, 2.75, 0],
+    [-2.5, 2.0, 0],
   ]
   return (
     <>
@@ -239,6 +239,7 @@ function NodeLabels({ isMobile }: { isMobile: boolean }) {
           center
           distanceFactor={9}
           occlude={false}
+          zIndexRange={[1, 0]}
           style={{ pointerEvents: 'none' }}
         >
           <span className="scene-label">{label}</span>
@@ -262,9 +263,11 @@ export default function Scene3D({ reducedMotion, isMobile }: SceneProps) {
       <pointLight position={[5, 4, 5]} intensity={55} color="#38bdf8" />
       <pointLight position={[-5, -3, 4]} intensity={38} color="#8b5cf6" />
       <pointLight position={[0, 3, -4]} intensity={22} color="#34d399" />
-      <Core reducedMotion={reducedMotion} />
+      <group position={[isMobile ? 0 : 1.9, 0, 0]}>
+        <Core reducedMotion={reducedMotion} />
+        <NodeLabels isMobile={isMobile} />
+      </group>
       <Particles count={isMobile ? 420 : 1100} reducedMotion={reducedMotion} />
-      <NodeLabels isMobile={isMobile} />
       <CameraRig reducedMotion={reducedMotion} />
     </Canvas>
   )
