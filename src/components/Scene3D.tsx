@@ -220,15 +220,15 @@ function CameraRig({ reducedMotion }: { reducedMotion: boolean }) {
   return null
 }
 
-function NodeLabels({ isMobile }: { isMobile: boolean }) {
-  if (isMobile) return null
+function NodeLabels({ show }: { show: boolean }) {
+  if (!show) return null
   const positions: Array<[number, number, number]> = [
-    [2.45, 1.15, 0],
-    [2.55, -0.35, 0],
-    [2.1, -1.7, 0],
-    [-0.4, -2.65, 0],
-    [0.5, 2.7, 0],
-    [-2.3, 2.0, 0],
+    [2.2, 0.55, 0],
+    [2.25, -0.5, 0],
+    [1.85, -1.55, 0],
+    [-0.5, -2.15, 0],
+    [1.85, 1.8, 0],
+    [-2.2, 1.85, 0],
   ]
   return (
     <>
@@ -249,6 +249,28 @@ function NodeLabels({ isMobile }: { isMobile: boolean }) {
   )
 }
 
+function SceneContent({ reducedMotion, isMobile }: SceneProps) {
+  const { size } = useThree()
+  const aspect = size.height > 0 ? size.width / size.height : 1.78
+  const offsetX = isMobile ? 0 : aspect >= 1.55 ? 1.45 : aspect >= 1.25 ? 0.85 : 0.35
+  const showLabels = !isMobile && aspect >= 1.25
+  return (
+    <>
+      <fog attach="fog" args={['#05070d', 9, 22]} />
+      <ambientLight intensity={0.55} />
+      <pointLight position={[5, 4, 5]} intensity={55} color="#38bdf8" />
+      <pointLight position={[-5, -3, 4]} intensity={38} color="#8b5cf6" />
+      <pointLight position={[0, 3, -4]} intensity={22} color="#34d399" />
+      <group position={[offsetX, 0, 0]}>
+        <Core reducedMotion={reducedMotion} />
+        <NodeLabels show={showLabels} />
+      </group>
+      <Particles count={isMobile ? 420 : 1100} reducedMotion={reducedMotion} />
+      <CameraRig reducedMotion={reducedMotion} />
+    </>
+  )
+}
+
 export default function Scene3D({ reducedMotion, isMobile }: SceneProps) {
   return (
     <Canvas
@@ -258,17 +280,7 @@ export default function Scene3D({ reducedMotion, isMobile }: SceneProps) {
       style={{ background: 'transparent' }}
       aria-hidden="true"
     >
-      <fog attach="fog" args={['#05070d', 9, 22]} />
-      <ambientLight intensity={0.55} />
-      <pointLight position={[5, 4, 5]} intensity={55} color="#38bdf8" />
-      <pointLight position={[-5, -3, 4]} intensity={38} color="#8b5cf6" />
-      <pointLight position={[0, 3, -4]} intensity={22} color="#34d399" />
-      <group position={[isMobile ? 0 : 1.45, 0, 0]}>
-        <Core reducedMotion={reducedMotion} />
-        <NodeLabels isMobile={isMobile} />
-      </group>
-      <Particles count={isMobile ? 420 : 1100} reducedMotion={reducedMotion} />
-      <CameraRig reducedMotion={reducedMotion} />
+      <SceneContent reducedMotion={reducedMotion} isMobile={isMobile} />
     </Canvas>
   )
 }
