@@ -45,7 +45,7 @@ function buildCards(count: number): CardData[] {
     return {
       scatter: [(rand() - 0.5) * 8.4, (rand() - 0.5) * 4.4, -1.6 + rand() * 2.8],
       scatterRot: [(rand() - 0.5) * 1.1, (rand() - 0.5) * 1.3, (rand() - 0.5) * 0.9],
-      queue: [-3.45 + col * 0.28, y, -0.15 + col * 0.22],
+      queue: [-3.5 + (i % 7) * 0.34, -1.95 + Math.floor(i / 7) * 0.34, -0.2 + (i % 7) * 0.06],
       output: [3.45 - col * 0.28, y, 0.05 + col * 0.22],
       accent: AMBER.clone(),
     }
@@ -259,7 +259,7 @@ function CameraRig({
     const p = smoothP.current
     const baseZ = isMobile ? 11.4 : 9.8
     const z = baseZ - Math.sin(p * Math.PI) * 2.3 - p * 0.7
-    const x = -0.7 + p * 1.4 + (reducedMotion ? 0 : state.pointer.x * 0.3)
+    const x = 0.7 - p * 1.5 + (reducedMotion ? 0 : state.pointer.x * 0.3)
     const y = 0.55 - Math.sin(p * Math.PI) * 0.35 + (reducedMotion ? 0 : state.pointer.y * 0.18)
     state.camera.position.set(x, y, z)
     state.camera.lookAt(0, 0, 0)
