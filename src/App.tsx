@@ -218,6 +218,13 @@ export default function App() {
   const progressRef = useRef(reducedMotion ? 1 : 0)
   const stageRef = useRef(reducedMotion ? 2 : 0)
   const progressBarRef = useRef<HTMLSpanElement>(null)
+  const videoRef = useRef<HTMLVideoElement>(null)
+  const videoWrapRef = useRef<HTMLDivElement>(null)
+  const seekTargetRef = useRef(0)
+  const cover: '3d' | 'video' =
+    typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('cover') === 'video'
+      ? 'video'
+      : '3d'
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24)
@@ -251,6 +258,16 @@ export default function App() {
           progressRef.current = self.progress
           if (progressBarRef.current) {
             progressBarRef.current.style.transform = `scaleX(${self.progress})`
+          }
+          const video = videoRef.current
+          if (video && video.readyState >= 1 && video.duration > 0) {
+            seekTargetRef.current = self.progress * (video.duration - 0.05)
+            if (!video.seeking && Math.abs(video.currentTime - seekTargetRef.current) > 0.04) {
+              video.currentTime = seekTargetRef.current
+            }
+          }
+          if (videoWrapRef.current) {
+            videoWrapRef.current.style.transform = `scale(${1.1 - self.progress * 0.1})`
           }
           const next = self.progress < 0.34 ? 0 : self.progress < 0.67 ? 1 : 2
           if (next !== stageRef.current) {
@@ -349,10 +366,39 @@ export default function App() {
         <section className="hero-scroll" ref={heroRef}>
           <div className={`hero-sticky stage-${stage}`}>
             <div className="hero-canvas" aria-hidden="true">
-              <Suspense fallback={<div className="canvas-fallback" />}>
-                <Scene3D reducedMotion={reducedMotion} isMobile={isMobile} progressRef={progressRef} />
-              </Suspense>
-              <div className="hero-vignette" />
+              {cover === 'video' ? (
+                <div className="hero-video-wrap" ref={videoWrapRef}>
+                  <video
+                    ref={videoRef}
+                    className="hero-video"
+                    muted
+                    playsInline
+                    preload="auto"
+                    poster="/hero-poster.jpg"
+                    onLoadedMetadata={(e) => {
+                      const v = e.currentTarget
+                      v.currentTime = reducedMotion ? v.duration * 0.85 : 0.01
+                      v.play()
+                        .then(() => v.pause())
+                        .catch(() => {})
+                    }}
+                    onSeeked={(e) => {
+                      const v = e.currentTarget
+                      if (Math.abs(v.currentTime - seekTargetRef.current) > 0.04) {
+                        v.currentTime = seekTargetRef.current
+                      }
+                    }}
+                  >
+                    <source src="/hero-video.webm" type="video/webm" />
+                    <source src="/hero-video.mp4" type="video/mp4" />
+                  </video>
+                </div>
+              ) : (
+                <Suspense fallback={<div className="canvas-fallback" />}>
+                  <Scene3D reducedMotion={reducedMotion} isMobile={isMobile} progressRef={progressRef} />
+                </Suspense>
+              )}
+              <div className={`hero-vignette ${cover === 'video' ? 'hero-vignette-video' : ''}`} />
             </div>
 
             <div className={`stage-copy ${stage === 0 ? 'active' : ''}`} aria-hidden={stage !== 0}>
@@ -421,6 +467,15 @@ export default function App() {
             <div className="scroll-hint" aria-hidden="true">
               <span>Scroll</span>
               <span className="scroll-line" />
+            </div>
+
+            <div className="cover-switch" aria-label="Cover style">
+              <a href="?cover=3d" className={cover === '3d' ? 'active' : ''}>
+                3D cover
+              </a>
+              <a href="?cover=video" className={cover === 'video' ? 'active' : ''}>
+                Video cover
+              </a>
             </div>
           </div>
         </section>
