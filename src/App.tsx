@@ -213,6 +213,11 @@ export default function App() {
     message: '',
   })
   const [formNote, setFormNote] = useState('')
+  const [stage, setStage] = useState(reducedMotion ? 2 : 0)
+  const heroRef = useRef<HTMLElement>(null)
+  const progressRef = useRef(reducedMotion ? 1 : 0)
+  const stageRef = useRef(reducedMotion ? 2 : 0)
+  const progressBarRef = useRef<HTMLSpanElement>(null)
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24)
@@ -237,11 +242,22 @@ export default function App() {
           },
         )
       })
-      gsap.to('.hero-copy', {
-        y: -60,
-        opacity: 0.25,
-        ease: 'none',
-        scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true },
+      ScrollTrigger.create({
+        trigger: heroRef.current,
+        start: 'top top',
+        end: 'bottom bottom',
+        scrub: 0.3,
+        onUpdate: (self) => {
+          progressRef.current = self.progress
+          if (progressBarRef.current) {
+            progressBarRef.current.style.transform = `scaleX(${self.progress})`
+          }
+          const next = self.progress < 0.34 ? 0 : self.progress < 0.67 ? 1 : 2
+          if (next !== stageRef.current) {
+            stageRef.current = next
+            setStage(next)
+          }
+        },
       })
     })
     return () => ctx.revert()
@@ -330,47 +346,82 @@ export default function App() {
       </header>
 
       <main id="top">
-        <section className="hero">
-          <div className="hero-canvas" aria-hidden="true">
-            <Suspense fallback={<div className="canvas-fallback" />}>
-              <Scene3D reducedMotion={reducedMotion} isMobile={isMobile} />
-            </Suspense>
-            <div className="hero-vignette" />
-          </div>
-
-          <div className="hero-copy">
-            <p className="eyebrow">AI agents · Automation · Software</p>
-            <h1>
-              Manual work is expensive.
-              <span className="gradient-text"> We automate it with AI that ships.</span>
-            </h1>
-            <p className="hero-sub">
-              SyntaxAutomate builds AI agents, knowledge systems and software for teams that want
-              support queues, data entry and repetitive ops handled by systems, not people.
-            </p>
-            <div className="hero-ctas">
-              <a
-                className="btn btn-primary btn-large"
-                href={whatsappLink(defaultWhatsAppMessage)}
-                target="_blank"
-                rel="noreferrer"
-              >
-                Book a discovery call
-              </a>
-              <a className="btn btn-ghost btn-large" href="#work">
-                See selected work
-              </a>
+        <section className="hero-scroll" ref={heroRef}>
+          <div className={`hero-sticky stage-${stage}`}>
+            <div className="hero-canvas" aria-hidden="true">
+              <Suspense fallback={<div className="canvas-fallback" />}>
+                <Scene3D reducedMotion={reducedMotion} isMobile={isMobile} progressRef={progressRef} />
+              </Suspense>
+              <div className="hero-vignette" />
             </div>
-            <ul className="hero-proof">
-              <li>Senior engineer led, start to finish</li>
-              <li>Production AI agent live today</li>
-              <li>Karachi based, working worldwide</li>
-            </ul>
-          </div>
 
-          <div className="scroll-hint" aria-hidden="true">
-            <span>Scroll</span>
-            <span className="scroll-line" />
+            <div className={`stage-copy ${stage === 0 ? 'active' : ''}`} aria-hidden={stage !== 0}>
+              <p className="eyebrow">SyntaxAutomate · AI agents, automation, software</p>
+              <h1>Your team is doing work software should do.</h1>
+              <p className="hero-sub">
+                The same support questions all day. Data copied between tools by hand. Reports
+                rebuilt every Monday. Keep scrolling and watch it get handled.
+              </p>
+            </div>
+
+            <div className={`stage-copy ${stage === 1 ? 'active' : ''}`} aria-hidden={stage !== 1}>
+              <p className="eyebrow">The system</p>
+              <h1>
+                We build the system
+                <span className="gradient-text"> that takes it over.</span>
+              </h1>
+              <p className="hero-sub">
+                An agent that knows your docs, uses your tools with clear limits, and logs every
+                decision so your team can audit it.
+              </p>
+            </div>
+
+            <div className={`stage-copy ${stage === 2 ? 'active' : ''}`} aria-hidden={stage !== 2}>
+              <p className="eyebrow">The result</p>
+              <h1>
+                Answered. Synced. Reported.
+                <span className="gradient-text"> Done while your team sleeps.</span>
+              </h1>
+              <p className="hero-sub">
+                Built and shipped by a senior AI engineer. One process first, priced before we
+                start, and the system is yours to keep.
+              </p>
+              <div className="hero-ctas">
+                <a
+                  className="btn btn-primary btn-large"
+                  href={whatsappLink(defaultWhatsAppMessage)}
+                  target="_blank"
+                  rel="noreferrer"
+                  tabIndex={stage === 2 ? 0 : -1}
+                >
+                  Book a discovery call
+                </a>
+                <a className="btn btn-ghost btn-large" href="#work" tabIndex={stage === 2 ? 0 : -1}>
+                  See selected work
+                </a>
+              </div>
+              <ul className="hero-proof">
+                <li>Senior engineer led, start to finish</li>
+                <li>Production AI agent live today</li>
+                <li>Karachi based, working worldwide</li>
+              </ul>
+            </div>
+
+            <div className="hero-progress" aria-hidden="true">
+              <div className="hp-steps">
+                <span className={stage === 0 ? 'active' : ''}>01 The mess</span>
+                <span className={stage === 1 ? 'active' : ''}>02 The system</span>
+                <span className={stage === 2 ? 'active' : ''}>03 The result</span>
+              </div>
+              <div className="hp-track">
+                <span ref={progressBarRef} className="hp-fill" />
+              </div>
+            </div>
+
+            <div className="scroll-hint" aria-hidden="true">
+              <span>Scroll</span>
+              <span className="scroll-line" />
+            </div>
           </div>
         </section>
 

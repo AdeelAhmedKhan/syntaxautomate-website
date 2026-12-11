@@ -226,14 +226,84 @@ a:hover {
   font-size: 0.95rem;
 }
 
-/* Hero */
-.hero {
+/* Hero: scroll-driven 3D pipeline */
+.hero-scroll {
   position: relative;
-  min-height: 100svh;
-  display: flex;
-  align-items: center;
-  padding: 140px 0 90px;
+  height: 340vh;
+}
+
+.hero-sticky {
+  position: sticky;
+  top: 0;
+  height: 100svh;
   overflow: hidden;
+}
+
+.stage-copy {
+  position: absolute;
+  z-index: 2;
+  left: max(20px, calc((100vw - 1180px) / 2));
+  top: 50%;
+  transform: translateY(-54%);
+  width: min(640px, calc(100vw - 40px));
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.45s ease, transform 0.45s ease, visibility 0.45s;
+  pointer-events: none;
+}
+
+.stage-copy.active {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(-50%);
+  pointer-events: auto;
+}
+
+.hero-progress {
+  position: absolute;
+  z-index: 2;
+  left: max(20px, calc((100vw - 1180px) / 2));
+  bottom: 36px;
+  width: min(430px, calc(100vw - 40px));
+}
+
+.hp-steps {
+  display: flex;
+  gap: 22px;
+  font-size: 0.78rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 10px;
+}
+
+.hp-steps span {
+  opacity: 0.5;
+  transition: opacity 0.3s ease, color 0.3s ease;
+}
+
+.hp-steps span.active {
+  opacity: 1;
+  color: var(--cyan);
+}
+
+.hp-track {
+  height: 2px;
+  background: rgba(125, 211, 252, 0.18);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.hp-fill {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, var(--cyan), var(--green));
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+
+.hero-sticky.stage-2 .scroll-hint {
+  opacity: 0;
 }
 
 .hero-canvas {
@@ -259,8 +329,8 @@ a:hover {
   inset: 0;
   pointer-events: none;
   background:
-    linear-gradient(90deg, rgba(5, 7, 13, 0.88) 0%, rgba(5, 7, 13, 0.45) 48%, rgba(5, 7, 13, 0.08) 78%),
-    linear-gradient(180deg, rgba(5, 7, 13, 0.55), transparent 30%, transparent 65%, var(--bg) 100%);
+    linear-gradient(90deg, rgba(5, 7, 13, 0.86) 0%, rgba(5, 7, 13, 0.42) 52%, rgba(5, 7, 13, 0.06) 82%),
+    linear-gradient(180deg, rgba(5, 7, 13, 0.5), transparent 28%, transparent 72%, var(--bg) 100%);
 }
 
 .hero-copy {
@@ -879,13 +949,32 @@ a:hover {
     display: block;
   }
 
-  .hero {
-    padding-top: 120px;
-    align-items: flex-start;
+  .hero-scroll {
+    height: 300vh;
   }
 
-  .hero-copy {
-    margin-left: auto;
+  .stage-copy {
+    left: 20px;
+    right: 20px;
+    width: auto;
+    top: auto;
+    bottom: 110px;
+    transform: translateY(14px);
+  }
+
+  .stage-copy.active {
+    transform: translateY(0);
+  }
+
+  .hero-progress {
+    left: 20px;
+    bottom: 30px;
+    width: calc(100vw - 40px);
+  }
+
+  .hp-steps {
+    gap: 14px;
+    font-size: 0.7rem;
   }
 
   .hero-vignette {
