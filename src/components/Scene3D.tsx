@@ -45,8 +45,8 @@ function buildCards(count: number): CardData[] {
     return {
       scatter: [(rand() - 0.5) * 8.4, (rand() - 0.5) * 4.4, -1.6 + rand() * 2.8],
       scatterRot: [(rand() - 0.5) * 1.1, (rand() - 0.5) * 1.3, (rand() - 0.5) * 0.9],
-      queue: [-3.5 + (i % 7) * 0.34, -1.95 + Math.floor(i / 7) * 0.34, -0.2 + (i % 7) * 0.06],
-      output: [3.45 - col * 0.28, y, 0.05 + col * 0.22],
+      queue: [-5.1 + (i % 7) * 0.56, -2.08 + Math.floor(i / 7) * 0.4 + (i % 3) * 0.04, -0.2 + (i % 7) * 0.12],
+      output: [3.05 - col * 0.28, y, 0.05 + col * 0.22],
       accent: AMBER.clone(),
     }
   })
@@ -95,7 +95,7 @@ function TaskCards({
         const mat = stripe.material as THREE.MeshStandardMaterial
         tmpColor.copy(AMBER).lerp(CYAN, t1).lerp(GREEN, t2)
         mat.emissive.copy(tmpColor)
-        mat.emissiveIntensity = 0.7 + t2 * 1.1
+        mat.emissiveIntensity = 1.15 + t2 * 1.1
       }
       const check = child.children[4] as THREE.Group | undefined
       if (check) {
@@ -112,7 +112,7 @@ function TaskCards({
         <group key={i}>
           <mesh>
             <boxGeometry args={[0.92, 0.62, 0.05]} />
-            <meshStandardMaterial color="#0b1626" metalness={0.35} roughness={0.32} />
+            <meshStandardMaterial color="#16283f" emissive="#0a1830" emissiveIntensity={0.4} metalness={0.3} roughness={0.35} />
           </mesh>
           <mesh position={[0, 0.2, 0.032]}>
             <boxGeometry args={[0.8, 0.07, 0.012]} />
@@ -176,17 +176,17 @@ function ProcessingRing({
     <group position={[0, 0.05, 0]}>
       <group ref={ring}>
         <mesh>
-          <torusGeometry args={[1.28, 0.055, 20, 90]} />
+          <torusGeometry args={[1.15, 0.05, 20, 90]} />
           <meshStandardMaterial color="#164e63" emissive="#0ea5e9" emissiveIntensity={0.55} metalness={0.7} roughness={0.25} />
         </mesh>
         <mesh rotation={[0, 0, Math.PI / 3]}>
-          <torusGeometry args={[1.52, 0.018, 12, 90]} />
+          <torusGeometry args={[1.38, 0.018, 12, 90]} />
           <meshBasicMaterial color="#22d3ee" transparent opacity={0.4} />
         </mesh>
         {[0, 1, 2, 3].map((i) => {
           const a = (i / 4) * Math.PI * 2
           return (
-            <mesh key={i} position={[Math.cos(a) * 1.28, Math.sin(a) * 1.28, 0]}>
+            <mesh key={i} position={[Math.cos(a) * 1.15, Math.sin(a) * 1.15, 0]}>
               <sphereGeometry args={[0.075, 16, 16]} />
               <meshStandardMaterial color="#22d3ee" emissive="#22d3ee" emissiveIntensity={1.8} roughness={0.3} />
             </mesh>
@@ -194,11 +194,11 @@ function ProcessingRing({
         })}
       </group>
       <mesh ref={core}>
-        <icosahedronGeometry args={[0.52, 1]} />
+        <icosahedronGeometry args={[0.46, 1]} />
         <meshStandardMaterial color="#0ea5e9" emissive="#0369a1" emissiveIntensity={1.0} metalness={0.55} roughness={0.18} flatShading />
       </mesh>
       <mesh ref={glow}>
-        <circleGeometry args={[1.15, 40]} />
+        <circleGeometry args={[1.0, 40]} />
         <meshBasicMaterial color="#38bdf8" transparent opacity={0.06} depthWrite={false} side={THREE.DoubleSide} />
       </mesh>
     </group>
@@ -259,7 +259,7 @@ function CameraRig({
     const p = smoothP.current
     const baseZ = isMobile ? 11.4 : 9.8
     const z = baseZ - Math.sin(p * Math.PI) * 2.3 - p * 0.7
-    const x = 0.7 - p * 1.5 + (reducedMotion ? 0 : state.pointer.x * 0.3)
+    const x = 0.2 - p * 0.5 + (reducedMotion ? 0 : state.pointer.x * 0.3)
     const y = 0.55 - Math.sin(p * Math.PI) * 0.35 + (reducedMotion ? 0 : state.pointer.y * 0.18)
     state.camera.position.set(x, y, z)
     state.camera.lookAt(0, 0, 0)
@@ -270,16 +270,18 @@ function CameraRig({
 function SceneContent({ reducedMotion, isMobile, progressRef }: SceneProps) {
   const { size } = useThree()
   const aspect = size.height > 0 ? size.width / size.height : 1.78
-  const scale = isMobile ? 0.8 : aspect < 1.25 ? 0.88 : 1
+  const scale = isMobile ? 0.72 : aspect < 1.25 ? 0.88 : 1
+  const offsetX = isMobile ? 0 : aspect >= 1.25 ? 1.55 : 0.7
   const cards = useMemo(() => buildCards(isMobile ? 10 : 14), [isMobile])
   return (
     <>
       <fog attach="fog" args={['#05070d', 11, 26]} />
-      <ambientLight intensity={0.55} />
+      <ambientLight intensity={0.8} />
       <pointLight position={[5, 4, 6]} intensity={60} color="#38bdf8" />
+      <pointLight position={[-3, -0.5, 4.5]} intensity={34} color="#bae6fd" />
       <pointLight position={[-6, -2, 4]} intensity={30} color="#f59e0b" />
       <pointLight position={[0, 3, -4]} intensity={20} color="#34d399" />
-      <group scale={scale} position={[0, isMobile ? 0.7 : 0, 0]}>
+      <group scale={scale} position={[offsetX, isMobile ? 0.9 : 0, 0]}>
         <TaskCards cards={cards} progress={progressRef} reducedMotion={reducedMotion} />
         <ProcessingRing progress={progressRef} reducedMotion={reducedMotion} />
       </group>
