@@ -45,7 +45,7 @@ function buildCards(count: number): CardData[] {
     return {
       scatter: [(rand() - 0.5) * 8.4, (rand() - 0.5) * 4.4, -1.6 + rand() * 2.8],
       scatterRot: [(rand() - 0.5) * 1.1, (rand() - 0.5) * 1.3, (rand() - 0.5) * 0.9],
-      queue: [-5.1 + (i % 7) * 0.56, -2.08 + Math.floor(i / 7) * 0.4 + (i % 3) * 0.04, -0.2 + (i % 7) * 0.12],
+      queue: [-5.1 + (i % 7) * 0.56, -2.2 + Math.floor(i / 7) * 0.4 + (i % 3) * 0.04, -0.2 + (i % 7) * 0.12],
       output: [3.05 - col * 0.28, y, 0.05 + col * 0.22],
       accent: AMBER.clone(),
     }

@@ -221,6 +221,19 @@ export default function App() {
   const videoRef = useRef<HTMLVideoElement>(null)
   const videoWrapRef = useRef<HTMLDivElement>(null)
   const seekTargetRef = useRef(0)
+  const seekIssuedAtRef = useRef(0)
+  const unlockDoneRef = useRef(false)
+
+  const applyVideoSeek = () => {
+    const video = videoRef.current
+    if (!video || video.readyState < 2 || !(video.duration > 0)) return
+    const target = seekTargetRef.current
+    if (Math.abs(video.currentTime - target) <= 0.04) return
+    const now = performance.now()
+    if (video.seeking && now - seekIssuedAtRef.current < 500) return
+    seekIssuedAtRef.current = now
+    video.currentTime = target
+  }
   const cover: '3d' | 'video' =
     typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('cover') === 'video'
       ? 'video'
@@ -260,11 +273,9 @@ export default function App() {
             progressBarRef.current.style.transform = `scaleX(${self.progress})`
           }
           const video = videoRef.current
-          if (video && video.readyState >= 1 && video.duration > 0) {
+          if (video && video.duration > 0) {
             seekTargetRef.current = self.progress * (video.duration - 0.05)
-            if (!video.seeking && Math.abs(video.currentTime - seekTargetRef.current) > 0.04) {
-              video.currentTime = seekTargetRef.current
-            }
+            applyVideoSeek()
           }
           if (videoWrapRef.current) {
             videoWrapRef.current.style.transform = `scale(${1.1 - self.progress * 0.1})`
@@ -377,17 +388,19 @@ export default function App() {
                     poster="/hero-poster.jpg"
                     onLoadedMetadata={(e) => {
                       const v = e.currentTarget
-                      v.currentTime = reducedMotion ? v.duration * 0.85 : 0.01
-                      v.play()
-                        .then(() => v.pause())
-                        .catch(() => {})
+                      seekTargetRef.current = reducedMotion ? v.duration * 0.85 : 0.01
                     }}
-                    onSeeked={(e) => {
+                    onCanPlay={(e) => {
                       const v = e.currentTarget
-                      if (Math.abs(v.currentTime - seekTargetRef.current) > 0.04) {
-                        v.currentTime = seekTargetRef.current
+                      if (!unlockDoneRef.current) {
+                        unlockDoneRef.current = true
+                        v.play()
+                          .then(() => v.pause())
+                          .catch(() => {})
                       }
+                      applyVideoSeek()
                     }}
+                    onSeeked={() => applyVideoSeek()}
                   >
                     <source src="/hero-video.webm" type="video/webm" />
                     <source src="/hero-video.mp4" type="video/mp4" />

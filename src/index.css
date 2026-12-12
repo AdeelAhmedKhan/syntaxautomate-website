@@ -338,7 +338,8 @@ a:hover {
 
 .hero-vignette-video {
   background:
-    linear-gradient(90deg, rgba(5, 7, 13, 0.92) 0%, rgba(5, 7, 13, 0.58) 46%, rgba(5, 7, 13, 0.14) 78%),
+    radial-gradient(58% 62% at 26% 50%, rgba(5, 7, 13, 0.72), transparent 72%),
+    linear-gradient(90deg, rgba(5, 7, 13, 0.92) 0%, rgba(5, 7, 13, 0.66) 52%, rgba(5, 7, 13, 0.14) 82%),
     linear-gradient(180deg, rgba(5, 7, 13, 0.55), transparent 26%, transparent 70%, var(--bg) 100%);
 }
 
