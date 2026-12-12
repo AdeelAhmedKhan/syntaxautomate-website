@@ -239,6 +239,36 @@ export default function App() {
       ? 'video'
       : '3d'
 
+  // The static host does not answer Range requests, so a streaming video
+  // cannot seek until fully buffered and first-load scrubbing stalls.
+  // Fetch the file once and play it from a blob URL instead: fully local,
+  // seeks are instant. The poster frame covers the download.
+  useEffect(() => {
+    if (cover !== 'video') return
+    const video = videoRef.current
+    if (!video) return
+    let cancelled = false
+    let objectUrl = ''
+    const src = video.canPlayType('video/webm; codecs="vp9"') ? '/hero-video.webm' : '/hero-video.mp4'
+    fetch(src)
+      .then((r) => r.blob())
+      .then((blob) => {
+        if (cancelled) return
+        objectUrl = URL.createObjectURL(blob)
+        video.src = objectUrl
+        video.load()
+      })
+      .catch(() => {
+        if (cancelled) return
+        video.src = src
+        video.load()
+      })
+    return () => {
+      cancelled = true
+      if (objectUrl) URL.revokeObjectURL(objectUrl)
+    }
+  }, [cover])
+
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24)
     onScroll()
@@ -388,7 +418,9 @@ export default function App() {
                     poster="/hero-poster.jpg"
                     onLoadedMetadata={(e) => {
                       const v = e.currentTarget
-                      seekTargetRef.current = reducedMotion ? v.duration * 0.85 : 0.01
+                      seekTargetRef.current = reducedMotion
+                        ? v.duration * 0.85
+                        : Math.max(0.01, progressRef.current * (v.duration - 0.05))
                     }}
                     onCanPlay={(e) => {
                       const v = e.currentTarget
@@ -401,10 +433,7 @@ export default function App() {
                       applyVideoSeek()
                     }}
                     onSeeked={() => applyVideoSeek()}
-                  >
-                    <source src="/hero-video.webm" type="video/webm" />
-                    <source src="/hero-video.mp4" type="video/mp4" />
-                  </video>
+                  />
                 </div>
               ) : (
                 <Suspense fallback={<div className="canvas-fallback" />}>
